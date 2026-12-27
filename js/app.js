@@ -1,9 +1,0 @@
-import {loadLibrary} from "./library.js";import {renderFeed,showMessage} from "./feed.js";import {mixFeed,localPriority} from "./feed-router.js";import {supportsLocal,listLocal,addLocal} from "./local-library.js";
-const feed=document.querySelector("#feed"),count=document.querySelector("#count"),install=document.querySelector("#install"),header=document.querySelector("header");
-const label=document.createElement("label");label.className="import";label.textContent="Importar vídeos";const input=document.createElement("input");input.type="file";input.accept="video/*";input.multiple=true;input.hidden=true;label.append(input);header.insertBefore(label,count);
-let facebook=[],cleanup=()=>{},facebookError="";
-function refresh(){cleanup();const local=localPriority(listLocal()),items=mixFeed(local,facebook.map(x=>({...x,origin:"facebook"})));count.textContent=items.length+" vídeos";if(items.length)cleanup=renderFeed(feed,items);else showMessage(feed,facebookError?"Biblioteca Facebook indisponível. Importe um vídeo local para continuar.":"Nenhum vídeo disponível. Use Importar vídeos para adicionar arquivos do aparelho.")}
-label.hidden=!supportsLocal();refresh();
-input.addEventListener("change",async()=>{if(!input.files.length)return;label.firstChild.textContent="Guardando…";const result=await addLocal(input.files);label.firstChild.textContent="Importar vídeos";input.value="";refresh();if(result.error)alert(result.error);else alert(result.added+" vídeo(s) importado(s). "+result.skipped+" ignorado(s).")});
-try{facebook=await loadLibrary()}catch(e){facebookError=e.message}refresh();
-let prompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt=e;install.hidden=false});install.addEventListener("click",async()=>{if(!prompt)return;await prompt.prompt();prompt=null;install.hidden=true});if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
